@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Prompt Optimizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10141c;
+    --panel:#181e29;
+    --panel-2:#1f2733;
+    --panel-3:#232c3a;
+    --teal:#4fd1c5;
+    --teal-dim:#2f8b83;
+    --amber:#f2a65a;
+    --paper:#eceff4;
+    --slate:#7c879b;
+    --slate-dim:#4c5567;
+    --line:#2a3140;
+    --danger:#e0674f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 500px at 15% -10%, rgba(79,209,197,0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(242,166,90,0.06), transparent 55%),
+      var(--ink);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+
+  /* header */
+  header{margin-bottom:32px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--teal);
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px;height:7px;border-radius:50%;
+    background:var(--teal);
+    box-shadow:0 0 0 3px rgba(79,209,197,0.18);
+  }
+  h1{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:clamp(28px,4vw,40px);
+    margin:0 0 8px;
+    letter-spacing:-0.01em;
+  }
+  h1 span{color:var(--slate);font-weight:500;}
+  .sub{color:var(--slate);font-size:15px;max-width:560px;line-height:1.55;}
+
+  /* layout */
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+    align-items:start;
+  }
+  @media (max-width:900px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 20px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  }
+  .panel-head .ph-title{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:0.1em;text-transform:uppercase;
+    color:var(--paper);
+    display:flex;align-items:center;gap:8px;
+  }
+  .panel-head .ph-num{
+    color:var(--slate-dim);
+  }
+  .panel-body{padding:20px;}
+
+  /* form */
+  label{
+    display:block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--slate);
+    margin:0 0 8px;
+  }
+  .field{margin-bottom:18px;}
+  textarea, select{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:9px;
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    padding:12px 14px;
+    resize:vertical;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  textarea{min-height:150px;line-height:1.6;}
+  textarea:focus, select:focus{
+    outline:none;
+    border-color:var(--teal-dim);
+    box-shadow:0 0 0 3px rgba(79,209,197,0.12);
+  }
+  select{appearance:none;-webkit-appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237c879b' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat:no-repeat;background-position:right 12px center;
+    padding-right:36px;
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:520px){.row2{grid-template-columns:1fr;}}
+
+  .toggle{
+    display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:3px;
+  }
+  .toggle button{
+    flex:1;border:none;background:transparent;color:var(--slate);
+    font-family:'Inter',sans-serif;font-size:13.5px;font-weight:600;
+    padding:9px 10px;border-radius:7px;cursor:pointer;
+    transition:background .15s ease,color .15s ease;
+  }
+  .toggle button.active{background:var(--teal);color:#0a1210;}
+
+  .optimize-btn{
+    width:100%;
+    margin-top:6px;
+    border:none;border-radius:10px;
+    background:linear-gradient(135deg, var(--teal), #3bb8ab);
+    color:#0a1210;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;font-size:14px;letter-spacing:0.03em;
+    padding:14px 16px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  }
+  .optimize-btn:hover{filter:brightness(1.06);transform:translateY(-1px);}
+  .optimize-btn:active{transform:translateY(0);}
+  .optimize-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+  .optimize-btn .spark{font-size:15px;}
+
+  .hint{font-size:12.5px;color:var(--slate-dim);margin-top:10px;line-height:1.5;}
+
+  /* output panel */
+  .out-empty{
+    padding:50px 20px;
+    text-align:center;
+    color:var(--slate-dim);
+  }
+  .out-empty .glyph{
+    font-family:'JetBrains Mono',monospace;font-size:34px;color:var(--slate-dim);
+    margin-bottom:12px;opacity:0.7;
+  }
+  .out-empty p{font-size:13.5px;line-height:1.6;max-width:320px;margin:0 auto;}
+
+  .loading-wrap{padding:26px 20px;}
+  .loading-line{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;color:var(--teal);
+    display:flex;align-items:center;gap:10px;margin-bottom:10px;
+  }
+  .dot-pulse{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:pulse 1s infinite ease-in-out;}
+  @keyframes pulse{0%,100%{opacity:0.25;}50%{opacity:1;}}
+  .skeleton-block{height:14px;border-radius:5px;background:linear-gradient(90deg, var(--panel-2) 25%, var(--panel-3) 37%, var(--panel-2) 63%);
+    background-size:400% 100%;animation:shimmer 1.4s ease infinite;margin-bottom:9px;}
+  @keyframes shimmer{0%{background-position:100% 0;}100%{background-position:0 0;}}
+
+  /* compression meter (signature element) */
+  .compress{
+    padding:16px 20px;
+    border-bottom:1px solid var(--line);
+    background:rgba(255,255,255,0.015);
+  }
+  .compress-labels{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .compress-labels .l{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--slate);letter-spacing:0.06em;text-transform:uppercase;}
+  .compress-labels .v{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--paper);}
+  .compress-bar{
+    position:relative;height:10px;border-radius:6px;background:var(--panel-2);overflow:hidden;border:1px solid var(--line);
+  }
+  .compress-bar .fill{
+    position:absolute;left:0;top:0;bottom:0;
+    background:linear-gradient(90deg, var(--teal-dim), var(--teal));
+    border-radius:6px 0 0 6px;
+    width:0%;
+    transition:width .7s cubic-bezier(.2,.8,.2,1);
+  }
+  .compress-foot{
+    display:flex;justify-content:space-between;margin-top:8px;
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--slate);
+  }
+  .compress-foot .reduction{color:var(--amber);font-weight:600;}
+
+  /* structured prompt output */
+  .doc{padding:18px 20px 6px;}
+  .doc-block{margin-bottom:16px;border-left:2px solid var(--line);padding-left:14px;position:relative;}
+  .doc-block.role{border-left-color:var(--teal);}
+  .doc-block.task{border-left-color:var(--amber);}
+  .doc-block.req{border-left-color:#8b7bd8;}
+  .doc-block.out{border-left-color:var(--danger);}
+  .doc-key{
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;
+    margin-bottom:6px;display:block;
+  }
+  .doc-block.role .doc-key{color:var(--teal);}
+  .doc-block.task .doc-key{color:var(--amber);}
+  .doc-block.req .doc-key{color:#a99bec;}
+  .doc-block.out .doc-key{color:var(--danger);}
+  .doc-val{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13.5px;line-height:1.65;color:var(--paper);
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  .req-list{margin:0;padding-left:18px;}
+  .req-list li{margin-bottom:5px;}
+
+  .out-footer{
+    display:flex;gap:10px;padding:16px 20px 20px;border-top:1px solid var(--line);margin-top:6px;
+  }
+  .copy-btn{
+    flex:1;
+    background:var(--panel-2);border:1px solid var(--line);color:var(--paper);
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;letter-spacing:0.04em;
+    padding:11px 14px;border-radius:9px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .copy-btn:hover{border-color:var(--teal-dim);background:var(--panel-3);}
+  .copy-btn.copied{border-color:var(--teal);color:var(--teal);}
+
+  .error-box{
+    margin:18px 20px;padding:14px 16px;border-radius:9px;
+    background:rgba(224,103,79,0.08);border:1px solid rgba(224,103,79,0.35);
+    color:#f0a898;font-size:13px;line-height:1.5;
+    font-family:'IBM Plex Mono',monospace;
+  }
+
+  /* output tabs */
+  .output-tabs{display:flex;gap:6px;padding:14px 20px 0;border-bottom:1px solid var(--line);}
+  .tab-btn{
+    background:transparent;border:1px solid var(--line);border-bottom:none;color:var(--slate);
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;
+    padding:9px 14px;border-radius:8px 8px 0 0;cursor:pointer;
+    transition:color .15s ease,background .15s ease;
+    transform:translateY(1px);
+  }
+  .tab-btn.active{background:var(--panel-3);color:var(--teal);border-color:var(--line);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  /* workflow checklist */
+  .wf-intro{padding:16px 20px 4px;font-size:12.5px;color:var(--slate);line-height:1.55;}
+  .wf-list{padding:10px 20px 6px;}
+  .wf-item{
+    display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;
+    font-size:13.5px;line-height:1.55;color:var(--paper);cursor:pointer;
+  }
+  .wf-item input[type=checkbox]{
+    margin-top:3px;accent-color:var(--teal);width:16px;height:16px;flex-shrink:0;cursor:pointer;
+  }
+  .wf-item.done span{color:var(--slate-dim);text-decoration:line-through;}
+  .wf-progress-wrap{padding:0 20px 18px;}
+  .wf-progress-bar{position:relative;height:8px;border-radius:5px;background:var(--panel-2);overflow:hidden;border:1px solid var(--line);margin-bottom:6px;}
+  .wf-progress-bar .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--teal-dim),var(--teal));border-radius:5px 0 0 5px;width:0%;transition:width .35s ease;}
+  .wf-progress-label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--slate);}
+
+  /* image ideas */
+  .img-intro{padding:16px 20px 4px;font-size:12.5px;color:var(--slate);line-height:1.55;}
+  .img-list{padding:10px 20px 16px;display:flex;flex-direction:column;gap:14px;}
+  .img-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel-2);}
+  .img-card .img-title{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;
+    color:var(--amber);margin-bottom:8px;display:block;
+  }
+  .img-card .img-prompt{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.6;color:var(--paper);
+    white-space:pre-wrap;word-break:break-word;margin-bottom:10px;
+  }
+  .img-copy-btn{
+    background:var(--panel-3);border:1px solid var(--line);color:var(--paper);
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:0.03em;
+    padding:7px 12px;border-radius:7px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    transition:border-color .15s ease;
+  }
+  .img-copy-btn:hover{border-color:var(--teal-dim);}
+  .img-copy-btn.copied{border-color:var(--teal);color:var(--teal);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Prompt Engineering Workbench</div>
+    <h1>Prompt (Tin Vo Quoc)</h1>
+    <p class="sub">Biến yêu cầu thô thành prompt có cấu trúc: Role → Task → Requirements → Output. Tối ưu độ dài, giữ đúng ý định.</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- INPUT PANEL -->
+    <section class="panel">
+      <div class="panel-head">
+        <span class="ph-title"><span class="ph-num">01 /</span> Nội dung ban đầu</span>
+      </div>
+      <div class="panel-body">
+        <div class="field">
+          <label for="originalInput">Mô tả yêu cầu của bạn</label>
+          <textarea id="originalInput" placeholder="Ví dụ: Tôi muốn tạo dashboard theo dõi shortage nguyên vật liệu theo nhà máy, cập nhật theo tuần..."></textarea>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="goalSelect">Mục tiêu</label>
+            <select id="goalSelect">
+              <option value="Power BI">Power BI</option>
+              <option value="Excel">Excel</option>
+              <option value="Email">Email</option>
+              <option value="Coding">Coding</option>
+              <option value="Analysis">Analysis</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="modeSelect">Chế độ tối ưu</label>
+            <select id="modeSelect">
+              <option value="Cân bằng">Cân bằng</option>
+              <option value="Ngắn gọn">Ngắn gọn</option>
+              <option value="Chi tiết">Chi tiết</option>
+              <option value="Sáng tạo">Sáng tạo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Ngôn ngữ đầu ra</label>
+          <div class="toggle">
+            <button type="button" id="langVi" class="active">Tiếng Việt</button>
+            <button type="button" id="langEn">English</button>
+          </div>
+        </div>
+
+        <button class="optimize-btn" id="optimizeBtn">
+          <span class="spark">✨</span> Optimize Prompt
+        </button>
+        <p class="hint">Prompt tối ưu sẽ được chia thành Role / Task / Requirements / Output kèm ước tính token &amp; % giảm.</p>
+      </div>
+    </section>
+
+    <!-- OUTPUT PANEL -->
+    <section class="panel">
+      <div class="panel-head">
+        <span class="ph-title"><span class="ph-num">02 /</span> Prompt đã tối ưu</span>
+      </div>
+
+      <div id="outputArea">
+        <div class="out-empty" id="emptyState">
+          <div class="glyph">{ }</div>
+          <p>Nhập nội dung bên trái và bấm "Optimize Prompt" để xem prompt có cấu trúc tại đây.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  const originalInput = document.getElementById('originalInput');
+  const goalSelect = document.getElementById('goalSelect');
+  const modeSelect = document.getElementById('modeSelect');
+  const langVi = document.getElementById('langVi');
+  const langEn = document.getElementById('langEn');
+  const optimizeBtn = document.getElementById('optimizeBtn');
+  const outputArea = document.getElementById('outputArea');
+
+  let outputLang = 'Tiếng Việt';
+
+  langVi.addEventListener('click', () => {
+    outputLang = 'Tiếng Việt';
+    langVi.classList.add('active');
+    langEn.classList.remove('active');
+  });
+  langEn.addEventListener('click', () => {
+    outputLang = 'English';
+    langEn.classList.add('active');
+    langVi.classList.remove('active');
+  });
+
+  function estimateTokens(text){
+    if(!text) return 0;
+    // rough heuristic: ~0.75 words per token for latin script is inverse;
+    // use word count * 1.3 as a rough token estimate
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.round(words * 1.3));
+  }
+
+  function renderLoading(){
+    outputArea.innerHTML = `
+      <div class="loading-wrap">
+        <div class="loading-line"><span class="dot-pulse"></span> Đang phân tích ý định...</div>
+        <div class="loading-line"><span class="dot-pulse"></span> Đang cấu trúc Role / Task / Output...</div>
+        <div class="skeleton-block" style="width:90%;"></div>
+        <div class="skeleton-block" style="width:75%;"></div>
+        <div class="skeleton-block" style="width:60%;"></div>
+        <div class="skeleton-block" style="width:82%;"></div>
+      </div>
+    `;
+  }
+
+  function renderError(msg){
+    outputArea.innerHTML = `
+      <div class="error-box">Không thể tối ưu prompt: ${escapeHtml(msg)}</div>
+    `;
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.innerText = str;
+    return d.innerHTML;
+  }
+
+  function renderResult(data, originalTokens, goal, mode, lang){
+    const optimizedTokens = data.token_estimate || estimateTokens(buildPlainPrompt(data));
+    let reduction = Math.round((1 - (optimizedTokens / Math.max(originalTokens,1))) * 100);
+    if(reduction < 0) reduction = 0;
+    if(reduction > 95) reduction = 95;
+
+    const reqListHtml = (data.requirements || []).map(r => `<li>${escapeHtml(r)}</li>`).join('');
+    const isVi = lang === 'Tiếng Việt';
+
+    const workflowSteps = buildWorkflowSteps(goal, mode, lang);
+    const imageIdeas = buildImageIdeas(goal, lang, data);
+
+    const wfItemsHtml = workflowSteps.map((step, i) => `
+      <label class="wf-item" data-idx="${i}">
+        <input type="checkbox" class="wf-check">
+        <span>${escapeHtml(step)}</span>
+      </label>
+    `).join('');
+
+    const imgCardsHtml = imageIdeas.map((idea, i) => `
+      <div class="img-card">
+        <span class="img-title">${escapeHtml(idea.title)}</span>
+        <div class="img-prompt">${escapeHtml(idea.prompt)}</div>
+        <button class="img-copy-btn" data-idx="${i}">📋 ${isVi ? 'Copy prompt ảnh' : 'Copy image prompt'}</button>
+      </div>
+    `).join('');
+
+    outputArea.innerHTML = `
+      <div class="output-tabs">
+        <button class="tab-btn active" data-tab="prompt">${isVi ? 'Prompt' : 'Prompt'}</button>
+        <button class="tab-btn" data-tab="workflow">${isVi ? 'Workflow' : 'Workflow'}</button>
+        <button class="tab-btn" data-tab="images">${isVi ? 'Hình ảnh' : 'Images'}</button>
+      </div>
+
+      <div class="tab-panel active" data-panel="prompt">
+        <div class="compress">
+          <div class="compress-labels">
+            <span class="l">Token estimate</span>
+            <span class="v">${originalTokens} → ${optimizedTokens}</span>
+          </div>
+          <div class="compress-bar"><div class="fill" id="fillBar"></div></div>
+          <div class="compress-foot">
+            <span>${isVi ? 'Gốc' : 'Original'}: ${originalTokens} tokens</span>
+            <span class="reduction">Reduction: ${reduction}%</span>
+          </div>
+        </div>
+
+        <div class="doc">
+          <div class="doc-block role">
+            <span class="doc-key">Role</span>
+            <div class="doc-val">${escapeHtml(data.role || '')}</div>
+          </div>
+          <div class="doc-block task">
+            <span class="doc-key">Task</span>
+            <div class="doc-val">${escapeHtml(data.task || '')}</div>
+          </div>
+          <div class="doc-block req">
+            <span class="doc-key">Requirements</span>
+            <ul class="req-list doc-val">${reqListHtml}</ul>
+          </div>
+          <div class="doc-block out">
+            <span class="doc-key">Output</span>
+            <div class="doc-val">${escapeHtml(data.output || '')}</div>
+          </div>
+        </div>
+
+        <div class="out-footer">
+          <button class="copy-btn" id="copyBtn">📋 Copy Prompt</button>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="workflow">
+        <p class="wf-intro">${isVi
+          ? 'Checklist các bước gợi ý để triển khai prompt này trên thực tế. Tick từng bước khi hoàn thành.'
+          : 'Suggested checklist to implement this prompt in practice. Check off each step as you go.'}</p>
+        <div class="wf-list">${wfItemsHtml}</div>
+        <div class="wf-progress-wrap">
+          <div class="wf-progress-bar"><div class="fill" id="wfFill"></div></div>
+          <div class="wf-progress-label" id="wfLabel">0 / ${workflowSteps.length}</div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="images">
+        <p class="img-intro">${isVi
+          ? 'Gợi ý mô tả hình ảnh minh hoạ liên quan đến yêu cầu này — copy để dùng với công cụ tạo ảnh AI (Midjourney, DALL·E...) hoặc làm reference khi tìm ảnh.'
+          : 'Suggested image concepts related to this request — copy to use with an AI image generator (Midjourney, DALL·E...) or as reference when searching for images.'}</p>
+        <div class="img-list">${imgCardsHtml}</div>
+      </div>
+    `;
+
+    requestAnimationFrame(() => {
+      const fill = document.getElementById('fillBar');
+      if(fill) fill.style.width = Math.max(4, 100 - reduction) + '%';
+    });
+
+    // tab switching
+    outputArea.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        outputArea.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        outputArea.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        outputArea.querySelector(`.tab-panel[data-panel="${btn.dataset.tab}"]`).classList.add('active');
+      });
+    });
+
+    // copy structured prompt
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const plain = buildPlainPrompt(data);
+      navigator.clipboard.writeText(plain).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.classList.add('copied');
+        btn.innerHTML = '✓ Copied';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = '📋 Copy Prompt';
+        }, 1800);
+      });
+    });
+
+    // workflow checklist progress
+    const wfChecks = outputArea.querySelectorAll('.wf-check');
+    const wfFill = document.getElementById('wfFill');
+    const wfLabel = document.getElementById('wfLabel');
+    function updateWfProgress(){
+      const total = wfChecks.length;
+      const done = Array.from(wfChecks).filter(c => c.checked).length;
+      wfFill.style.width = (total ? (done / total * 100) : 0) + '%';
+      wfLabel.textContent = `${done} / ${total}`;
+    }
+    wfChecks.forEach(chk => {
+      chk.addEventListener('change', () => {
+        chk.closest('.wf-item').classList.toggle('done', chk.checked);
+        updateWfProgress();
+      });
+    });
+    updateWfProgress();
+
+    // copy image prompt
+    outputArea.querySelectorAll('.img-copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idea = imageIdeas[Number(btn.dataset.idx)];
+        navigator.clipboard.writeText(idea.prompt).then(() => {
+          const original = btn.innerHTML;
+          btn.classList.add('copied');
+          btn.innerHTML = isVi ? '✓ Đã copy' : '✓ Copied';
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = original;
+          }, 1600);
+        });
+      });
+    });
+  }
+
+  function buildPlainPrompt(data){
+    const reqs = (data.requirements || []).map(r => '- ' + r).join('\\n');
+    return `Role: ${data.role}\\n\\nTask: ${data.task}\\n\\nRequirements:\\n${reqs}\\n\\nOutput: ${data.output}`;
+  }
+
+  // ---- Local rule-based optimization engine (no network required) ----
+
+  const GOAL_TEMPLATES = {
+    'Power BI': {
+      role: { vi: 'Bạn là chuyên gia Power BI, thành thạo DAX, mô hình dữ liệu và thiết kế dashboard.',
+              en: 'You are a Power BI expert, skilled in DAX, data modeling, and dashboard design.' },
+      output: { vi: 'Trả về đầy đủ code DAX / cấu trúc measure, kèm giải thích ngắn gọn về logic tính toán.',
+                en: 'Return complete DAX code / measure definitions, with a brief explanation of the logic.' },
+      extra: {
+        vi: ['Tôn trọng ngữ cảnh slicer/filter hiện tại', 'Đảm bảo hiệu năng tốt trên tập dữ liệu lớn', 'Đặt tên measure/column rõ ràng, nhất quán'],
+        en: ['Respect current slicer/filter context', 'Ensure good performance on large datasets', 'Use clear, consistent measure/column naming']
+      }
+    },
+    'Excel': {
+      role: { vi: 'Bạn là chuyên gia Excel, thành thạo công thức, pivot table và tự động hoá dữ liệu.',
+              en: 'You are an Excel expert, skilled in formulas, pivot tables, and data automation.' },
+      output: { vi: 'Trả về công thức Excel hoàn chỉnh kèm ví dụ tham chiếu ô và hướng dẫn từng bước.',
+                en: 'Return complete Excel formulas with cell-reference examples and step-by-step setup instructions.' },
+      extra: {
+        vi: ['Công thức phải tự cập nhật khi dữ liệu thay đổi', 'Tránh hard-code giá trị, ưu tiên tham chiếu động', 'Giải thích ngắn gọn cách công thức hoạt động'],
+        en: ['Formulas should update automatically when data changes', 'Avoid hard-coded values, prefer dynamic references', 'Briefly explain how the formula works']
+      }
+    },
+    'Email': {
+      role: { vi: 'Bạn là trợ lý giao tiếp chuyên nghiệp, thành thạo văn phong email công việc.',
+              en: 'You are a professional business-communication assistant, skilled in workplace email writing.' },
+      output: { vi: 'Trả về email hoàn chỉnh, sẵn sàng gửi, kèm tiêu đề (subject line).',
+                en: 'Return a complete, ready-to-send email, including a subject line.' },
+      extra: {
+        vi: ['Giữ giọng văn chuyên nghiệp, lịch sự', 'Đi thẳng vào trọng tâm, tránh dài dòng', 'Có lời kêu gọi hành động (call-to-action) rõ ràng'],
+        en: ['Keep the tone professional and courteous', 'Get to the point, avoid unnecessary length', 'Include a clear call-to-action']
+      }
+    },
+    'Coding': {
+      role: { vi: 'Bạn là kỹ sư phần mềm cấp cao, viết code sạch, sẵn sàng cho production.',
+              en: 'You are a senior software engineer who writes clean, production-ready code.' },
+      output: { vi: 'Trả về code hoàn chỉnh, chạy được, kèm comment giải thích các phần logic quan trọng.',
+                en: 'Return complete, working code with comments explaining key logic.' },
+      extra: {
+        vi: ['Xử lý các trường hợp lỗi (edge cases) hợp lý', 'Tuân theo coding convention của ngôn ngữ được dùng', 'Ưu tiên code dễ đọc, dễ bảo trì'],
+        en: ['Handle relevant edge cases', 'Follow the conventions of the language used', 'Prioritize readable, maintainable code']
+      }
+    },
+    'Analysis': {
+      role: { vi: 'Bạn là chuyên gia phân tích dữ liệu, giỏi rút ra insight và đề xuất hành động.',
+              en: 'You are a data analyst skilled at deriving insights and actionable recommendations.' },
+      output: { vi: 'Trả về bản tóm tắt phân tích có cấu trúc: phát hiện chính và đề xuất hành động.',
+                en: 'Return a structured analysis summary: key findings and recommended actions.' },
+      extra: {
+        vi: ['Nêu rõ nguồn dữ liệu và giả định sử dụng', 'Ưu tiên insight có thể hành động được', 'Chỉ ra giới hạn của phân tích nếu có'],
+        en: ['State the data sources and assumptions used', 'Prioritize actionable insights', 'Note any limitations of the analysis']
+      }
+    }
+  };
+
+  const WORKFLOW_TEMPLATES = {
+    'Power BI': {
+      vi: ['Xác định nguồn dữ liệu cần kết nối và làm sạch dữ liệu đầu vào',
+           'Xây dựng data model: quan hệ giữa các bảng fact/dimension',
+           'Viết các DAX measure theo đúng yêu cầu nghiệp vụ',
+           'Thiết kế layout dashboard, chọn loại visual phù hợp',
+           'Kiểm tra hiệu năng truy vấn trên tập dữ liệu lớn',
+           'Review kết quả với người dùng cuối và tinh chỉnh'],
+      en: ['Identify data sources to connect and clean the input data',
+           'Build the data model: relationships between fact/dimension tables',
+           'Write DAX measures matching the business requirements',
+           'Design the dashboard layout, choose suitable visuals',
+           'Test query performance on large datasets',
+           'Review the result with end users and refine']
+    },
+    'Excel': {
+      vi: ['Chuẩn hoá dữ liệu nguồn (định dạng cột, loại bỏ trùng lặp)',
+           'Xây dựng bảng tính / pivot table theo cấu trúc yêu cầu',
+           'Viết công thức, ưu tiên tham chiếu động thay vì hard-code',
+           'Kiểm tra công thức tự cập nhật khi dữ liệu thay đổi',
+           'Định dạng bảng để dễ đọc (số, ngày tháng, điều kiện)',
+           'Thử nghiệm với dữ liệu thật và sửa lỗi phát sinh'],
+      en: ['Standardize the source data (column formats, remove duplicates)',
+           'Build the spreadsheet / pivot table matching the requirements',
+           'Write formulas, preferring dynamic references over hard-coding',
+           'Verify formulas auto-update when data changes',
+           'Format the table for readability (numbers, dates, conditions)',
+           'Test with real data and fix any issues found']
+    },
+    'Email': {
+      vi: ['Xác định người nhận và mục tiêu của email',
+           'Soạn tiêu đề (subject) ngắn gọn, rõ trọng tâm',
+           'Viết phần mở đầu và nội dung chính theo văn phong phù hợp',
+           'Thêm lời kêu gọi hành động (call-to-action) rõ ràng',
+           'Đọc lại, kiểm tra chính tả và giọng văn trước khi gửi'],
+      en: ['Identify the recipient and the goal of the email',
+           'Draft a short, clear subject line',
+           'Write the opening and main content in an appropriate tone',
+           'Add a clear call-to-action',
+           'Proofread for spelling and tone before sending']
+    },
+    'Coding': {
+      vi: ['Làm rõ yêu cầu và ràng buộc kỹ thuật trước khi code',
+           'Thiết kế cấu trúc/kiến trúc giải pháp ở mức cao',
+           'Viết code theo từng phần nhỏ, dễ kiểm thử',
+           'Xử lý các edge case và lỗi có thể xảy ra',
+           'Viết test hoặc kiểm thử thủ công để xác nhận đúng logic',
+           'Review code, tối ưu và viết comment cho phần quan trọng'],
+      en: ['Clarify requirements and technical constraints before coding',
+           'Design the high-level architecture of the solution',
+           'Implement in small, testable increments',
+           'Handle relevant edge cases and potential errors',
+           'Write tests or manually verify the logic works',
+           'Review, optimize, and comment key parts of the code']
+    },
+    'Analysis': {
+      vi: ['Xác định câu hỏi phân tích và nguồn dữ liệu sử dụng',
+           'Làm sạch và chuẩn hoá dữ liệu trước khi phân tích',
+           'Thực hiện phân tích và rút ra các phát hiện chính',
+           'Diễn giải kết quả và đề xuất hành động cụ thể',
+           'Trình bày kết quả dưới dạng dễ hiểu cho người đọc',
+           'Ghi chú lại giới hạn và giả định của phân tích'],
+      en: ['Define the analysis question and data sources to use',
+           'Clean and standardize the data before analysis',
+           'Run the analysis and identify key findings',
+           'Interpret results and propose concrete actions',
+           'Present results in a way that is easy to understand',
+           'Note the limitations and assumptions of the analysis']
+    }
+  };
+
+  const IMAGE_TEMPLATES = {
+    'Power BI': {
+      vi: [
+        { title: 'Tổng quan dashboard', prompt: 'Ảnh minh hoạ một dashboard Power BI hiện đại, nền tối, các thẻ KPI hình chữ nhật bo góc, biểu đồ line và bar màu xanh ngọc và cam, bố cục lưới gọn gàng, phong cách công nghệ tối giản.' },
+        { title: 'Sơ đồ data model', prompt: 'Sơ đồ quan hệ dữ liệu dạng star schema, các bảng fact và dimension nối bằng đường kẻ, nền tối, chữ trắng, điểm nhấn màu xanh ngọc.' },
+        { title: 'Luồng dữ liệu', prompt: 'Sơ đồ flow từ nguồn dữ liệu → bước ETL → Power BI dashboard, dạng mũi tên nối các khối hình chữ nhật, phong cách sơ đồ kỹ thuật tối giản.' }
+      ],
+      en: [
+        { title: 'Dashboard overview', prompt: 'Illustration of a modern Power BI dashboard, dark background, rounded KPI cards, teal and amber line/bar charts, clean grid layout, minimal tech style.' },
+        { title: 'Data model diagram', prompt: 'Star-schema data relationship diagram, fact and dimension tables connected by lines, dark background, white text, teal accents.' },
+        { title: 'Data flow diagram', prompt: 'Flow diagram from data source to ETL step to Power BI dashboard, arrows connecting rectangular blocks, minimal technical diagram style.' }
+      ]
+    },
+    'Excel': {
+      vi: [
+        { title: 'Bảng tính minh hoạ công thức', prompt: 'Ảnh cận cảnh một bảng tính Excel với công thức và tham chiếu ô được highlight, nền sáng, giao diện hiện đại.' },
+        { title: 'Pivot table trước/sau', prompt: 'So sánh song song một bảng dữ liệu thô và một pivot table đã tổng hợp, mũi tên chỉ hướng biến đổi, phong cách sơ đồ rõ ràng.' },
+        { title: 'Sơ đồ tự động hoá', prompt: 'Sơ đồ quy trình tự động hoá dữ liệu trong Excel, các bước nối tiếp nhau bằng mũi tên, nền tối, điểm nhấn xanh ngọc.' }
+      ],
+      en: [
+        { title: 'Formula spreadsheet close-up', prompt: 'Close-up illustration of an Excel spreadsheet with formulas and highlighted cell references, light background, modern interface.' },
+        { title: 'Pivot table before/after', prompt: 'Side-by-side comparison of raw data and a summarized pivot table, arrows showing the transformation, clear diagram style.' },
+        { title: 'Automation flow diagram', prompt: 'Process diagram of Excel data automation steps connected by arrows, dark background, teal accents.' }
+      ]
+    },
+    'Email': {
+      vi: [
+        { title: 'Mockup email trong inbox', prompt: 'Ảnh mockup giao diện hộp thư với một email chuyên nghiệp đang mở, tiêu đề rõ ràng, bố cục sạch sẽ, tông màu trung tính.' },
+        { title: 'Cấu trúc email', prompt: 'Sơ đồ cấu trúc email gồm subject, lời chào, nội dung chính, call-to-action, chữ ký — trình bày dạng khối xếp chồng có nhãn.' },
+        { title: 'Giao tiếp chuyên nghiệp', prompt: 'Ảnh minh hoạ biểu tượng phong bì thư và đường kẻ kết nối tượng trưng cho giao tiếp công việc, phong cách phẳng, tối giản.' }
+      ],
+      en: [
+        { title: 'Inbox email mockup', prompt: 'Mockup illustration of an email inbox with a professional email open, clear subject line, clean layout, neutral tones.' },
+        { title: 'Email structure diagram', prompt: 'Diagram of email structure: subject, greeting, body, call-to-action, signature — shown as labeled stacked blocks.' },
+        { title: 'Professional communication', prompt: 'Illustration of an envelope icon with connecting lines symbolizing workplace communication, flat minimal style.' }
+      ]
+    },
+    'Coding': {
+      vi: [
+        { title: 'Sơ đồ kiến trúc hệ thống', prompt: 'Sơ đồ kiến trúc phần mềm với các khối service kết nối bằng mũi tên, nền tối, phong cách kỹ thuật tối giản, điểm nhấn xanh ngọc và tím.' },
+        { title: 'Flowchart logic xử lý', prompt: 'Flowchart mô tả logic xử lý với các khối quyết định hình thoi và khối xử lý hình chữ nhật, nền tối, chữ trắng rõ ràng.' },
+        { title: 'Code editor', prompt: 'Ảnh minh hoạ màn hình code editor tối màu với syntax highlighting nhiều màu, font monospace, góc nhìn cận cảnh.' }
+      ],
+      en: [
+        { title: 'System architecture diagram', prompt: 'Software architecture diagram with service blocks connected by arrows, dark background, minimal technical style, teal and purple accents.' },
+        { title: 'Logic flowchart', prompt: 'Flowchart describing processing logic with diamond decision blocks and rectangular process blocks, dark background, clear white text.' },
+        { title: 'Code editor screen', prompt: 'Illustration of a dark-themed code editor screen with multicolor syntax highlighting, monospace font, close-up view.' }
+      ]
+    },
+    'Analysis': {
+      vi: [
+        { title: 'Infographic tóm tắt insight', prompt: 'Infographic tóm tắt các phát hiện chính từ phân tích dữ liệu, icon đơn giản kèm số liệu nổi bật, bố cục lưới rõ ràng.' },
+        { title: 'Biểu đồ so sánh xu hướng', prompt: 'Biểu đồ đường thể hiện xu hướng theo thời gian với nhiều đường màu khác nhau, nền tối, chú thích rõ ràng.' },
+        { title: 'Quy trình phân tích dữ liệu', prompt: 'Sơ đồ các bước quy trình phân tích dữ liệu từ thu thập đến kết luận, các khối nối tiếp bằng mũi tên.' }
+      ],
+      en: [
+        { title: 'Key insight infographic', prompt: 'Infographic summarizing key findings from a data analysis, simple icons with highlighted figures, clear grid layout.' },
+        { title: 'Trend comparison chart', prompt: 'Line chart showing trends over time with multiple colored lines, dark background, clear legend.' },
+        { title: 'Data analysis process', prompt: 'Diagram of the data analysis process steps from collection to conclusion, blocks connected by arrows.' }
+      ]
+    }
+  };
+
+  function buildWorkflowSteps(goal, mode, lang){
+    const isVi = lang === 'Tiếng Việt';
+    const L = isVi ? 'vi' : 'en';
+    const template = WORKFLOW_TEMPLATES[goal] || WORKFLOW_TEMPLATES['Analysis'];
+    const modeCfg = MODE_CONFIG[mode] || MODE_CONFIG['Cân bằng'];
+    const count = Math.min(template[L].length, Math.max(3, modeCfg.reqCount));
+    return template[L].slice(0, count);
+  }
+
+  function buildImageIdeas(goal, lang){
+    const isVi = lang === 'Tiếng Việt';
+    const L = isVi ? 'vi' : 'en';
+    const template = IMAGE_TEMPLATES[goal] || IMAGE_TEMPLATES['Analysis'];
+    return template[L];
+  }
+
+  const MODE_CONFIG = {
+    'Cân bằng':  { reqCount: 4, taskPrefix: { vi: 'Thực hiện yêu cầu sau một cách rõ ràng và đầy đủ: ', en: 'Carry out the following request clearly and completely: ' } },
+    'Ngắn gọn':  { reqCount: 3, taskPrefix: { vi: 'Thực hiện ngắn gọn, đúng trọng tâm: ', en: 'Deliver this concisely and to the point: ' } },
+    'Chi tiết':  { reqCount: 6, taskPrefix: { vi: 'Thực hiện yêu cầu sau với đầy đủ chi tiết, từng bước cụ thể: ', en: 'Carry out the following with full, step-by-step detail: ' } },
+    'Sáng tạo':  { reqCount: 4, taskPrefix: { vi: 'Khám phá cách tiếp cận sáng tạo, linh hoạt cho yêu cầu sau: ', en: 'Explore a creative, flexible approach to the following: ' } }
+  };
+
+  function splitClauses(text){
+    return text
+      .split(/[,;.]|(?:\svà\s)|(?:\sand\s)/i)
+      .map(s => s.trim())
+      .filter(s => s.length > 3);
+  }
+
+  function capitalize(s){
+    if(!s) return s;
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function buildOptimizedPrompt(original, goal, mode, lang){
+    const isVi = lang === 'Tiếng Việt';
+    const L = isVi ? 'vi' : 'en';
+    const template = GOAL_TEMPLATES[goal] || GOAL_TEMPLATES['Analysis'];
+    const modeCfg = MODE_CONFIG[mode] || MODE_CONFIG['Cân bằng'];
+
+    const clauses = splitClauses(original);
+    const mainClause = clauses[0] || original;
+    const extraClauses = clauses.slice(1);
+
+    const task = capitalize(modeCfg.taskPrefix[L] + mainClause.trim() + '.');
+
+    // requirements: user-derived clauses first, then goal-specific best practices, capped by mode reqCount
+    const derivedReqs = extraClauses.map(c => capitalize(c));
+    const goalReqs = template.extra[L];
+    let requirements = derivedReqs.concat(goalReqs);
+    // de-duplicate near-identical entries
+    requirements = requirements.filter((r, i) => requirements.findIndex(x => x.toLowerCase() === r.toLowerCase()) === i);
+    requirements = requirements.slice(0, modeCfg.reqCount);
+    if(requirements.length === 0){
+      requirements = goalReqs.slice(0, modeCfg.reqCount);
+    }
+
+    const role = template.role[L];
+    const output = template.output[L];
+
+    const plain = `Role: ${role}\\n\\nTask: ${task}\\n\\nRequirements:\\n${requirements.map(r => '- ' + r).join('\\n')}\\n\\nOutput: ${output}`;
+    const token_estimate = estimateTokens(plain);
+
+    return { role, task, requirements, output, token_estimate };
+  }
+
+  function optimizePrompt(){
+    const original = originalInput.value.trim();
+    if(!original){
+      originalInput.focus();
+      originalInput.style.borderColor = 'var(--danger)';
+      setTimeout(() => originalInput.style.borderColor = '', 900);
+      return;
+    }
+
+    const goal = goalSelect.value;
+    const mode = modeSelect.value;
+    const originalTokens = estimateTokens(original);
+
+    optimizeBtn.disabled = true;
+    optimizeBtn.innerHTML = '<span class="spark">⏳</span> Đang tối ưu...';
+    renderLoading();
+
+    // small delay purely for perceived-progress UX; computation itself is instant and local
+    setTimeout(() => {
+      try{
+        const result = buildOptimizedPrompt(original, goal, mode, outputLang);
+        renderResult(result, originalTokens, goal, mode, outputLang);
+      }catch(err){
+        console.error(err);
+        renderError(err.message || 'Đã xảy ra lỗi không xác định.');
+      }finally{
+        optimizeBtn.disabled = false;
+        optimizeBtn.innerHTML = '<span class="spark">✨</span> Optimize Prompt';
+      }
+    }, 550);
+  }
+
+  optimizeBtn.addEventListener('click', optimizePrompt);
+</script>
+
+</body>
+</html>
